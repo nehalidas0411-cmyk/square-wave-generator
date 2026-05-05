@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Square Wave Generator — µA741 Op-Amp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:           #0a0a0a;
+      --bg2:          #111111;
+      --bg3:          #181818;
+      --surface:      #1e1e1e;
+      --border:       #2a2a2a;
+      --border2:      #363636;
+      --accent:       #c4956a;
+      --accent-light: #d9b08a;
+      --accent-pale:  #ecdcc6;
+      --sage:         #8aab8a;
+      --cream:        #f2ede5;
+      --cream2:       #d8d0c0;
+      --cream3:       #9e9587;
+      --text:         #ede8df;
+      --text2:        #a89f90;
+      --text3:        #6b6259;
+      --serif:        'Crimson Pro', 'Times New Roman', serif;
+      --display:      'IM Fell English', 'Times New Roman', serif;
+      --display-sc:   'IM Fell English SC', serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* noise grain */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: 0.35;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+    ::selection { background: var(--accent); color: var(--bg); }
+
+    /* ══ NAV ══ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10,10,10,0.96);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3rem; height: 58px;
+    }
+    .nav-brand {
+      font-family: var(--display-sc);
+      font-size: 0.82rem; letter-spacing: 0.12em;
+      color: var(--accent); text-decoration: none;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .nav-brand::before {
+      content: '';
+      width: 6px; height: 6px;
+      border: 1px solid var(--accent);
+      transform: rotate(45deg); flex-shrink: 0;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--display-sc);
+      font-size: 0.7rem; letter-spacing: 0.14em;
+      color: var(--text3); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent-light); }
+
+    /* ══ HERO ══ */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 5rem 2rem 4rem;
+      position: relative; text-align: center; overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.14; pointer-events: none;
+    }
+    .hero-waveform {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 200px; opacity: 0.05; pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: var(--display-sc);
+      font-size: 0.7rem; letter-spacing: 0.22em;
+      color: var(--accent); margin-bottom: 1.8rem;
+      position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: ''; display: block;
+      height: 1px; width: 48px;
+      background: var(--accent); opacity: 0.5;
+    }
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 400; line-height: 1.1;
+      color: var(--cream); letter-spacing: -0.01em;
+      position: relative; z-index: 1; max-width: 900px;
+    }
+    h1 em { font-style: italic; color: var(--accent-light); }
+    .hero-subtitle {
+      margin-top: 1.5rem;
+      font-size: 1.1rem; color: var(--text2);
+      max-width: 600px; position: relative; z-index: 1; font-style: italic;
+    }
+    .hero-meta {
+      margin-top: 3rem;
+      display: flex; gap: 2rem; flex-wrap: wrap;
+      justify-content: center; position: relative; z-index: 1;
+    }
+    .hero-meta-item {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0.25rem;
+    }
+    .hero-meta-label {
+      font-family: var(--display-sc);
+      font-size: 0.6rem; letter-spacing: 0.18em; color: var(--text3);
+    }
+    .hero-meta-value { font-size: 0.95rem; color: var(--cream2); }
+    .hero-divider {
+      margin-top: 4rem; position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 1rem;
+      color: var(--text3); font-family: var(--display-sc);
+      font-size: 0.64rem; letter-spacing: 0.18em;
+    }
+    .hero-divider::before, .hero-divider::after {
+      content: ''; display: block;
+      height: 1px; width: 80px; background: var(--border2);
+    }
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0.5rem;
+      color: var(--text3); font-family: var(--display-sc);
+      font-size: 0.6rem; letter-spacing: 0.18em; z-index: 1;
+      animation: fadeInUp 1s ease 1.2s both;
+    }
+    .scroll-hint-line {
+      width: 1px; height: 36px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: pulse-line 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse-line {
+      0%, 100% { opacity: 0.4; } 50% { opacity: 1; }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    /* ══ MAIN ══ */
+    main { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 6rem 0; border-top: 1px solid var(--border); }
+    section:first-of-type { border-top: none; }
+    .section-header {
+      display: flex; align-items: baseline;
+      gap: 1.5rem; margin-bottom: 3.5rem;
+    }
+    .section-num {
+      font-family: var(--display-sc);
+      font-size: 0.7rem; letter-spacing: 0.18em;
+      color: var(--accent); flex-shrink: 0;
+    }
+    h2 {
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 400; color: var(--cream); line-height: 1.15;
+    }
+    p { margin-bottom: 1.2rem; color: var(--text2); }
+    p:last-child { margin-bottom: 0; }
+    strong { color: var(--cream2); font-weight: 600; }
+
+    /* ══ INTRO CARDS ══ */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5px; background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .about-card { background: var(--surface); padding: 2.5rem; }
+    .about-card-label {
+      font-family: var(--display-sc);
+      font-size: 0.65rem; letter-spacing: 0.2em;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .about-card h3 {
+      font-family: var(--display);
+      font-size: 1.3rem; font-weight: 400;
+      color: var(--cream); margin-bottom: 0.8rem;
+    }
+
+    /* ══ FORMULA ══ */
+    .formula-block {
+      margin: 3rem 0; border: 1px solid var(--border2);
+      background: var(--bg3); padding: 2.5rem 3rem;
+      position: relative; overflow: hidden;
+    }
+    .formula-block::before {
+      content: '§'; position: absolute;
+      top: -0.6rem; right: 2rem;
+      font-family: var(--display); font-size: 8rem;
+      color: var(--accent); opacity: 0.04; line-height: 1;
+    }
+    .formula-label {
+      font-family: var(--display-sc);
+      font-size: 0.65rem; letter-spacing: 0.2em;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .formula-eq {
+      font-family: 'Times New Roman', serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      color: var(--accent-pale); margin-bottom: 0.8rem; font-style: italic;
+    }
+    .formula-note { font-size: 0.9rem; color: var(--text3); font-style: italic; }
+
+    /* ══ TABLE ══ */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    .data-table th {
+      font-family: var(--display-sc);
+      font-size: 0.65rem; letter-spacing: 0.16em; color: var(--accent);
+      text-align: left; padding: 0.75rem 1.2rem;
+      border-bottom: 1px solid var(--border2); background: var(--bg3);
+    }
+    .data-table td {
+      padding: 0.75rem 1.2rem; color: var(--text2);
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--bg3); color: var(--cream2); }
+    .data-table .val {
+      font-family: 'Courier New', monospace;
+      color: var(--accent-light); font-size: 0.9rem;
+    }
+    .data-table .err-good { color: var(--sage); }
+
+    /* ══ WAVEFORM CANVAS ══ */
+    .waveform-vis {
+      margin: 2rem 0; border: 1px solid var(--border);
+      background: #080807; position: relative; overflow: hidden;
+    }
+    .waveform-vis canvas { display: block; width: 100%; height: 220px; }
+    .waveform-legend {
+      display: flex; gap: 2rem;
+      padding: 0.8rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg3);
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; color: var(--text3);
+    }
+    .legend-dot { width: 20px; height: 2px; border-radius: 1px; }
+
+    /* ══ QR SIMULATION SECTION ══ */
+    .qr-section-wrap {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    .qr-placeholder-box {
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+      min-height: 320px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .qr-placeholder-box:hover { border-color: var(--accent); }
+    .qr-corner {
+      position: absolute;
+      width: 16px; height: 16px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.6;
+    }
+    .qr-corner.tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+    .qr-corner.tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
+    .qr-corner.bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
+    .qr-corner.br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+    /* The QR image — hidden by default, shown when uploaded */
+    .qr-img {
+      width: 200px; height: 200px;
+      object-fit: contain;
+      display: none; /* will be shown via JS after upload */
+    }
+    .qr-icon {
+      width: 80px; height: 80px; margin-bottom: 1.5rem; opacity: 0.25;
+    }
+    .qr-instruction {
+      font-family: var(--display-sc);
+      font-size: 0.68rem; letter-spacing: 0.16em;
+      color: var(--text3); text-align: center; line-height: 2;
+    }
+    .qr-upload-btn {
+      margin-top: 1.5rem;
+      font-family: var(--display-sc);
+      font-size: 0.62rem; letter-spacing: 0.14em;
+      padding: 0.55rem 1.4rem;
+      border: 1px solid var(--border2);
+      background: transparent; color: var(--text3);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .qr-upload-btn:hover {
+      border-color: var(--accent); color: var(--accent);
+    }
+    #qr-file-input { display: none; }
+
+    .qr-info-panel {
+      display: flex; flex-direction: column; gap: 1.5rem;
+    }
+    .qr-info-card {
+      border: 1px solid var(--border);
+      background: var(--surface); padding: 2rem;
+    }
+    .qr-info-label {
+      font-family: var(--display-sc);
+      font-size: 0.65rem; letter-spacing: 0.2em;
+      color: var(--accent); margin-bottom: 0.8rem;
+    }
+    .qr-info-card h3 {
+      font-family: var(--display);
+      font-size: 1.1rem; font-weight: 400;
+      color: var(--cream); margin-bottom: 0.5rem;
+    }
+    .qr-url-display {
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem; color: var(--text3);
+      word-break: break-all; margin-top: 0.5rem;
+    }
+    .qr-open-link {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      margin-top: 1rem;
+      font-family: var(--display-sc);
+      font-size: 0.65rem; letter-spacing: 0.14em;
+      color: var(--accent); text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .qr-open-link:hover { border-color: var(--accent); }
+
+    /* ══ RESULTS ══ */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); margin-bottom: 3rem;
+    }
+    .stat-card {
+      background: var(--surface); padding: 2rem 1.5rem;
+      text-align: center; transition: background 0.2s;
+    }
+    .stat-card:hover { background: var(--bg3); }
+    .stat-label {
+      font-family: var(--display-sc);
+      font-size: 0.6rem; letter-spacing: 0.18em;
+      color: var(--text3); margin-bottom: 0.6rem;
+    }
+    .stat-value {
+      font-family: var(--display); font-size: 2rem;
+      color: var(--accent-light); line-height: 1; margin-bottom: 0.4rem;
+    }
+    .stat-unit { font-size: 0.8rem; color: var(--text3); }
+    .stat-delta { margin-top: 0.6rem; font-size: 0.8rem; color: var(--sage); }
+
+    .error-bar-wrap {
+      margin: 2.5rem 0; padding: 2rem 2.5rem;
+      border: 1px solid var(--border); background: var(--bg3);
+    }
+    .error-bar-label {
+      font-family: var(--display-sc);
+      font-size: 0.65rem; letter-spacing: 0.18em;
+      color: var(--text3); margin-bottom: 1rem;
+    }
+    .error-bar-track {
+      height: 5px; background: var(--border);
+      border-radius: 2px; margin-bottom: 0.5rem;
+    }
+    .error-bar-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--sage), var(--accent));
+      width: 0; transition: width 1.5s ease;
+    }
+    .error-bar-markers {
+      display: flex; justify-content: space-between;
+      font-family: var(--display-sc);
+      font-size: 0.6rem; letter-spacing: 0.1em; color: var(--text3);
+    }
+    .error-bar-value {
+      font-family: var(--display); font-size: 1.6rem;
+      color: var(--sage); margin-top: 1rem;
+    }
+
+    /* ══ APPLICATIONS ══ */
+    .app-list {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5px; background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .app-item {
+      background: var(--surface); padding: 2rem 2.5rem;
+      display: flex; gap: 1.5rem; align-items: flex-start;
+      transition: background 0.2s;
+    }
+    .app-item:hover { background: var(--bg3); }
+    .app-icon {
+      font-family: var(--display); font-size: 1.5rem;
+      color: var(--accent); flex-shrink: 0;
+      line-height: 1; margin-top: 0.1rem;
+    }
+    .app-title {
+      font-family: var(--display); font-size: 1.05rem;
+      color: var(--cream); margin-bottom: 0.4rem;
+    }
+    .app-desc { font-size: 0.9rem; color: var(--text2); }
+
+    /* ══ TEAM ══ */
+    .team-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .team-card {
+      border: 1px solid var(--border); padding: 2rem 1.5rem;
+      background: var(--bg3); text-align: center;
+      position: relative; overflow: hidden; transition: border-color 0.2s;
+    }
+    .team-card:hover { border-color: var(--border2); }
+    .team-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .team-card:hover::before { opacity: 1; }
+    .team-avatar {
+      width: 52px; height: 52px;
+      border: 1px solid var(--border2); border-radius: 50%;
+      margin: 0 auto 1rem;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--display); font-size: 1.3rem;
+      color: var(--accent); background: var(--surface);
+    }
+    .team-name {
+      font-family: var(--display); font-size: 1.05rem;
+      color: var(--cream); margin-bottom: 0.3rem;
+    }
+    .team-reg {
+      font-family: 'Courier New', monospace;
+      font-size: 0.7rem; color: var(--text3);
+    }
+
+    /* ══ FACULTY CARD ══ */
+    .faculty-card {
+      margin-top: 3rem;
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      padding: 2.5rem 3rem;
+      display: flex; align-items: center; gap: 3rem;
+      position: relative; overflow: hidden;
+    }
+    .faculty-card::before {
+      content: ''; position: absolute;
+      left: 0; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+    }
+    .faculty-label {
+      font-family: var(--display-sc);
+      font-size: 0.62rem; letter-spacing: 0.2em;
+      color: var(--accent); margin-bottom: 0.6rem; display: block;
+    }
+    .faculty-name {
+      font-family: var(--display);
+      font-size: 1.5rem; color: var(--cream);
+      line-height: 1.2; margin-bottom: 0.4rem;
+    }
+    .faculty-role {
+      font-family: var(--serif);
+      font-size: 0.95rem; color: var(--text2); font-style: italic;
+    }
+    .faculty-divider {
+      width: 1px; height: 60px;
+      background: var(--border2); flex-shrink: 0;
+    }
+    .faculty-dept {
+      font-family: var(--display-sc);
+      font-size: 0.65rem; letter-spacing: 0.14em;
+      color: var(--text3); line-height: 2;
+    }
+
+    /* ══ FOOTER ══ */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem; text-align: center;
+    }
+    .footer-inner { max-width: 1100px; margin: 0 auto; }
+    .footer-brand {
+      font-family: var(--display); font-size: 1.5rem;
+      color: var(--accent); margin-bottom: 0.5rem;
+    }
+    .footer-copy {
+      font-size: 0.82rem; color: var(--text3); font-style: italic;
+    }
+
+    /* ══ ANIMATIONS ══ */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in   { animation: fadeIn 0.8s ease both; }
+    .fade-in-1 { animation-delay: 0.1s; }
+    .fade-in-2 { animation-delay: 0.25s; }
+    .fade-in-3 { animation-delay: 0.4s; }
+    .fade-in-4 { animation-delay: 0.55s; }
+
+    /* ══ RESPONSIVE ══ */
+    @media (max-width: 768px) {
+      nav { padding: 0 1.5rem; }
+      .nav-links { gap: 1.5rem; }
+      .about-grid, .app-list, .qr-section-wrap { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+      .hero { padding: 5rem 1.5rem 3rem; }
+      .faculty-card { flex-direction: column; gap: 1.5rem; padding: 2rem; }
+      .faculty-divider { width: 60px; height: 1px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAV ══ -->
+  <nav>
+    <a class="nav-brand" href="#">SWG · µA741</a>
+    <ul class="nav-links">
+      <li><a href="#theory">Theory</a></li>
+      <li><a href="#simulation">Simulation</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#applications">Applications</a></li>
+      <li><a href="#team">Team</a></li>
+    </ul>
+  </nav>
+
+  <!-- ══ HERO ══ -->
+  <header class="hero">
+    <svg class="hero-waveform" viewBox="0 0 1400 200" preserveAspectRatio="none">
+      <polyline fill="none" stroke="#c4956a" stroke-width="2.5"
+        points="0,160 0,160 50,160 50,40 100,40 100,160 150,160 150,40 200,40 200,160
+                250,160 250,40 300,40 300,160 350,160 350,40 400,40 400,160
+                450,160 450,40 500,40 500,160 550,160 550,40 600,40 600,160
+                650,160 650,40 700,40 700,160 750,160 750,40 800,40 800,160
+                850,160 850,40 900,40 900,160 950,160 950,40 1000,40 1000,160
+                1050,160 1050,40 1100,40 1100,160 1150,160 1150,40 1200,40 1200,160
+                1250,160 1250,40 1300,40 1300,160 1350,160 1350,40 1400,40 1400,160"/>
+    </svg>
+
+    <p class="hero-eyebrow fade-in fade-in-1">Experiment Report · 2025–2026</p>
+    <h1 class="fade-in fade-in-2"><em>Square Wave Generator</em><br>Using the µA741 Op-Amp</h1>
+    <p class="hero-subtitle fade-in fade-in-3">
+      A complete theoretical derivation, live simulation, and experimental verification of a waveform generator oscillating at 968 Hz.
+    </p>
+
+    <div class="hero-meta fade-in fade-in-4">
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Component</span>
+        <span class="hero-meta-value">µA741 / LM741</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Target Frequency</span>
+        <span class="hero-meta-value">968 Hz</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Supply</span>
+        <span class="hero-meta-value">±12 V</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">% Error</span>
+        <span class="hero-meta-value">0.62 %</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Duty Cycle</span>
+        <span class="hero-meta-value">50 %</span>
+      </div>
+    </div>
+
+    <div class="hero-divider fade-in fade-in-4">Waveform Generator Using Op-Amp</div>
+
+    <div class="scroll-hint">
+      <div class="scroll-hint-line"></div>
+      SCROLL
+    </div>
+  </header>
+
+  <!-- ══ MAIN ══ -->
+  <main>
+
+    <!-- ── I. INTRODUCTION ── -->
+    <section id="about">
+      <div class="section-header">
+        <span class="section-num">I.</span>
+        <h2>Introduction</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="about-card-label">Background</div>
+          <h3>Waveform Generator Using Op-Amp</h3>
+          <p>A square wave generator built around the µA741 op-amp operates on the principle of charging and discharging a timing capacitor through an RC network. The output alternates between positive and negative saturation, driven by a Schmitt trigger positive feedback loop.</p>
+          <p>This topology requires only one IC, two feedback resistors, one timing resistor, and one capacitor — yet it embodies every core concept of analog IC design: open-loop gain, hysteresis, RC dynamics, and output saturation.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-card-label">Motivation</div>
+          <h3>Why This Circuit?</h3>
+          <p>Understanding waveform generation is foundational to instrumentation engineering — from TENS stimulators to pacemaker test fixtures, rectangular pulse trains of programmable frequency are ubiquitous in clinical and electronic systems.</p>
+          <p>Building the circuit on a breadboard, powering it with a dual-rail supply, and observing the output on a CRO develops practical skills in circuit assembly, measurement, and systematic error analysis.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-card-label">Objectives</div>
+          <h3>Experimental Goals</h3>
+          <p>To derive the period expression T = 2RC ln[(1+β)/(1−β)] from first principles, design for a target frequency of 968 Hz with R = 4.7 kΩ, C = 0.1 µF and β = 0.5, then verify by comparing the theoretical prediction against the CRO-measured result and computing percentage error.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-card-label">IC 741 Specifications</div>
+          <h3>The Operational Amplifier</h3>
+          <p>Originally introduced by Fairchild in 1968, the IC 741 remains a standard academic component. It is internally compensated, packaged in an 8-pin DIP, and operates over a wide supply range of ±5 V to ±18 V.</p>
+          <p>Its open-loop gain of approximately 200,000 V/V and slew rate of 0.5 V/µs are key parameters. The slew rate imposes a practical upper frequency limit of approximately 5 kHz before edge distortion becomes significant.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── II. THEORY ── -->
+    <section id="theory">
+      <div class="section-header">
+        <span class="section-num">II.</span>
+        <h2>Theoretical Foundation</h2>
+      </div>
+
+      <p>The capacitor C, connected from the inverting input to ground, charges and discharges exponentially through the timing resistor R. A resistive voltage divider (R₁, R₂) samples a fraction β of the output and applies it to the non-inverting input, forming a Schmitt trigger. With R₁ = R₂ = 10 kΩ, the feedback factor is exactly β = R₂/(R₁+R₂) = 0.5.</p>
+
+      <p>During the positive half-cycle the output is at +Vₛₐₜ ≈ +10.5 V, and the non-inverting input is held at +βVₛₐₜ ≈ +5.25 V. The capacitor charges exponentially toward +Vₛₐₜ via R with time constant τ = RC = 4700 × 0.1×10⁻⁶ = 0.47 ms. When Vc reaches +βVₛₐₜ, the comparator flips to −Vₛₐₜ and the cycle repeats symmetrically, producing a square wave at the output and an exponential ramp on the capacitor.</p>
+
+      <div class="formula-block">
+        <div class="formula-label">General Period Expression</div>
+        <div class="formula-eq">T = 2RC · ln[(1 + β) / (1 − β)]</div>
+        <div class="formula-note">where β = R₂ / (R₁ + R₂) is the positive-feedback voltage-divider factor</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-label">Special Case: R₁ = R₂ → β = 0.5</div>
+        <div class="formula-eq">T = 2RC · ln 3 &nbsp;≈&nbsp; 2.197 RC</div>
+        <div class="formula-eq" style="margin-top:0.5rem;">f = 1 / (2RC · ln 3)</div>
+        <div class="formula-note">Substituting R = 4.7 kΩ, C = 0.1 µF &nbsp;→&nbsp; f = 1 / (2 × 4700 × 0.1×10⁻⁶ × 1.0986) ≈ <strong style="color:var(--accent-pale)">968 Hz</strong></div>
+      </div>
+
+      <!-- Waveform canvas -->
+      <div class="waveform-vis">
+        <canvas id="waveCanvas"></canvas>
+        <div class="waveform-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#c4956a;"></div>
+            <span>Output voltage Vₒ (square wave)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#7a5050;"></div>
+            <span>Capacitor voltage Vc (exponential ramp)</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-family:var(--display);font-size:1.25rem;color:var(--cream);margin-bottom:1.2rem;margin-top:2.5rem;font-weight:400;">Component Specification</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Item</th><th>Specification</th><th>Value</th><th>Qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Op-Amp</td>
+            <td>µA741 / LM741 (8-pin DIP)</td>
+            <td class="val">—</td><td>1</td>
+          </tr>
+          <tr>
+            <td>Timing Resistor R</td>
+            <td>Carbon film, 5 % tolerance, ¼ W</td>
+            <td class="val">4.7 kΩ</td><td>1</td>
+          </tr>
+          <tr>
+            <td>Feedback Resistor R₁</td>
+            <td>Carbon film, 5 % tolerance, ¼ W</td>
+            <td class="val">10 kΩ</td><td>1</td>
+          </tr>
+          <tr>
+            <td>Feedback Resistor R₂</td>
+            <td>Carbon film, 5 % tolerance, ¼ W</td>
+            <td class="val">10 kΩ</td><td>1</td>
+          </tr>
+          <tr>
+            <td>Timing Capacitor C</td>
+            <td>Ceramic disc</td>
+            <td class="val">0.1 µF</td><td>1</td>
+          </tr>
+          <tr>
+            <td>DC Power Supply</td>
+            <td>Regulated dual supply</td>
+            <td class="val">±12 V</td><td>1</td>
+          </tr>
+          <tr>
+            <td>Oscilloscope (CRO)</td>
+            <td>Dual-channel</td>
+            <td class="val">20 MHz</td><td>1</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ── III. SIMULATION ── -->
+    <section id="simulation">
+      <div class="section-header">
+        <span class="section-num">III.</span>
+        <h2>Live Circuit Simulation</h2>
+      </div>
+
+      <p>Scan the QR code below to access the interactive circuit simulation. The circuit uses R = 4.7 kΩ, C = 0.1 µF, R₁ = R₂ = 10 kΩ and a ±12 V supply — exactly the hardware configuration used in the experiment. You can adjust component values in real time and observe how the output waveform responds.</p>
+
+      <div class="qr-section-wrap">
+
+        <!-- QR placeholder -->
+        <div class="qr-placeholder-box" id="qrBox">
+          <div class="qr-corner tl"></div>
+          <div class="qr-corner tr"></div>
+          <div class="qr-corner bl"></div>
+          <div class="qr-corner br"></div>
+
+          <!-- Shown when no image loaded -->
+          <div id="qrPlaceholder" style="display:flex;flex-direction:column;align-items:center;">
+            <svg class="qr-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="5" y="5" width="38" height="38" rx="3" stroke="#c4956a" stroke-width="3"/>
+              <rect x="14" y="14" width="20" height="20" rx="1" fill="#c4956a" opacity="0.3"/>
+              <rect x="57" y="5" width="38" height="38" rx="3" stroke="#c4956a" stroke-width="3"/>
+              <rect x="66" y="14" width="20" height="20" rx="1" fill="#c4956a" opacity="0.3"/>
+              <rect x="5" y="57" width="38" height="38" rx="3" stroke="#c4956a" stroke-width="3"/>
+              <rect x="14" y="66" width="20" height="20" rx="1" fill="#c4956a" opacity="0.3"/>
+              <line x1="57" y1="57" x2="95" y2="57" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
+              <line x1="57" y1="67" x2="80" y2="67" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
+              <line x1="57" y1="77" x2="95" y2="77" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
+              <line x1="57" y1="87" x2="75" y2="87" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
+              <line x1="85" y1="67" x2="95" y2="67" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
+              <line x1="85" y1="87" x2="95" y2="87" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
+            </svg>
+            <p class="qr-instruction">
+              PLACE YOUR SIMULATION<br>QR CODE HERE
+            </p>
+            <button class="qr-upload-btn" onclick="document.getElementById('qr-file-input').click()">
+              Upload QR Image
+            </button>
+            <input type="file" id="qr-file-input" accept="image/*" onchange="loadQR(event)" />
+          </div>
+
+          <!-- Shown after image loaded -->
+          <img class="qr-img" id="qrImage" alt="Simulation QR Code" />
+        </div>
+
+        <!-- Info panel -->
+        <div class="qr-info-panel">
+          <div class="qr-info-card">
+            <div class="qr-info-label">About the Simulation</div>
+            <h3>Falstad Circuit Simulator</h3>
+            <p style="font-size:0.9rem;margin-bottom:0;">The simulation is built in Falstad's browser-based circuit simulator. Scan the QR code or follow the link to open the live circuit, adjust R, C, and supply values, and observe the output waveform in real time.</p>
+            <a class="qr-open-link" href="https://is.gd/NcH756" target="_blank" rel="noopener">
+              Open simulation ↗
+            </a>
+            <div class="qr-url-display">https://is.gd/NcH756</div>
+          </div>
+          <div class="qr-info-card">
+            <div class="qr-info-label">Circuit Parameters</div>
+            <h3>Design Values</h3>
+            <table class="data-table" style="margin-top:0.5rem;">
+              <tbody>
+                <tr><td>R (timing)</td><td class="val">4.7 kΩ</td></tr>
+                <tr><td>C (timing)</td><td class="val">0.1 µF</td></tr>
+                <tr><td>R₁ = R₂</td><td class="val">10 kΩ each</td></tr>
+                <tr><td>Supply</td><td class="val">±12 V</td></tr>
+                <tr><td>Expected f</td><td class="val">968 Hz</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── IV. RESULTS ── -->
+    <section id="results">
+      <div class="section-header">
+        <span class="section-num">IV.</span>
+        <h2>Experimental Results</h2>
+      </div>
+
+      <div class="results-grid">
+        <div class="stat-card">
+          <div class="stat-label">Theoretical Frequency</div>
+          <div class="stat-value">968</div>
+          <div class="stat-unit">Hz</div>
+          <div class="stat-delta">f = 1 / (2RC ln 3)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Measured Frequency</div>
+          <div class="stat-value">962</div>
+          <div class="stat-unit">Hz (CRO avg.)</div>
+          <div class="stat-delta">3 trials averaged</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Time Period (measured)</div>
+          <div class="stat-value">1.040</div>
+          <div class="stat-unit">ms</div>
+          <div class="stat-delta">Theoretical: 1.033 ms</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Output Amplitude</div>
+          <div class="stat-value">±10.3</div>
+          <div class="stat-unit">V measured (±12 V supply)</div>
+          <div class="stat-delta">Theoretical ±Vₛₐₜ: ±10.5 V</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Duty Cycle</div>
+          <div class="stat-value">49.5</div>
+          <div class="stat-unit">% (measured)</div>
+          <div class="stat-delta">Theoretical: 50.0 %</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Feedback Factor β</div>
+          <div class="stat-value">0.5</div>
+          <div class="stat-unit">dimensionless</div>
+          <div class="stat-delta">R₁ = R₂ → symmetric</div>
+        </div>
+      </div>
+
+      <div class="error-bar-wrap">
+        <div class="error-bar-label">Percentage Error vs. Acceptable Tolerance (±5 %)</div>
+        <div class="error-bar-track">
+          <div class="error-bar-fill" id="errBar"></div>
+        </div>
+        <div class="error-bar-markers">
+          <span>0 %</span><span>1 %</span><span>2 %</span>
+          <span>3 %</span><span>4 %</span><span>5 % (limit)</span>
+        </div>
+        <div class="error-bar-value">0.62 % — Excellent Agreement</div>
+      </div>
+
+      <h3 style="font-family:var(--display);font-size:1.25rem;color:var(--cream);margin-bottom:1.2rem;font-weight:400;">Detailed Error Analysis</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Quantity</th>
+            <th>Theoretical</th>
+            <th>Experimental (CRO)</th>
+            <th>% Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Frequency</td>
+            <td class="val">968 Hz</td>
+            <td class="val">962 Hz</td>
+            <td class="err-good">0.62 %</td>
+          </tr>
+          <tr>
+            <td>Period</td>
+            <td class="val">1.033 ms</td>
+            <td class="val">1.040 ms</td>
+            <td class="err-good">0.68 %</td>
+          </tr>
+          <tr>
+            <td>+Vₛₐₜ</td>
+            <td class="val">+10.5 V</td>
+            <td class="val">+10.3 V</td>
+            <td class="err-good">1.90 %</td>
+          </tr>
+          <tr>
+            <td>−Vₛₐₜ</td>
+            <td class="val">−10.5 V</td>
+            <td class="val">−10.2 V</td>
+            <td class="err-good">2.86 %</td>
+          </tr>
+          <tr>
+            <td>Duty Cycle</td>
+            <td class="val">50.0 %</td>
+            <td class="val">49.5 %</td>
+            <td class="err-good">1.00 %</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top:2rem;">The small discrepancy is attributable to the 5 % tolerance of the carbon-film resistors and ceramic capacitor, parasitic capacitance of the breadboard, finite slew rate of the µA741 (0.5 V/µs), and the resolution of the CRO timebase setting. All deviations fall comfortably within the acceptable ±5 % tolerance band.</p>
+    </section>
+
+    <!-- ── V. APPLICATIONS ── -->
+    <section id="applications">
+      <div class="section-header">
+        <span class="section-num">V.</span>
+        <h2>Practical Applications</h2>
+      </div>
+      <div class="app-list">
+        <div class="app-item">
+          <div class="app-icon">I.</div>
+          <div>
+            <div class="app-title">Biomedical Stimulators</div>
+            <p class="app-desc">TENS units, functional electrical stimulators (FES), and pacemaker test fixtures rely on rectangular pulse trains of programmable frequency. The astable, isolated by an opto-coupler, provides exactly the waveform required.</p>
+          </div>
+        </div>
+        <div class="app-item">
+          <div class="app-icon">II.</div>
+          <div>
+            <div class="app-title">Pulse-Width Modulation</div>
+            <p class="app-desc">Comparing the triangular capacitor ramp against a control voltage converts the astable into a PWM modulator — the fundamental building block of class-D audio amplifiers and switched-mode motor drivers.</p>
+          </div>
+        </div>
+        <div class="app-item">
+          <div class="app-icon">III.</div>
+          <div>
+            <div class="app-title">Digital Clock Generation</div>
+            <p class="app-desc">Microcontrollers and FPGAs require stable rectangular clock signals. Op-amp astables provide a low-cost, fully tunable clock source for educational kits and low-data-rate communication prototypes.</p>
+          </div>
+        </div>
+        <div class="app-item">
+          <div class="app-icon">IV.</div>
+          <div>
+            <div class="app-title">Function Generators</div>
+            <p class="app-desc">The square wave is the seed signal in nearly every lab function generator. Integrating it yields a triangular wave; passing that through a diode shaping network produces a sine wave.</p>
+          </div>
+        </div>
+        <div class="app-item">
+          <div class="app-icon">V.</div>
+          <div>
+            <div class="app-title">Switching Power Supplies</div>
+            <p class="app-desc">Buck, boost, and flyback converters all require a fixed-frequency rectangular drive for the power switch. While dedicated PWM controller ICs are now standard, their underlying topology is identical to this astable.</p>
+          </div>
+        </div>
+        <div class="app-item">
+          <div class="app-icon">VI.</div>
+          <div>
+            <div class="app-title">Tone Generators &amp; Alarms</div>
+            <p class="app-desc">Audible alarms, smoke-detector buzzers, and electronic doorbells are built around an audio-frequency square wave driving a small loudspeaker or piezoelectric transducer.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── VI. TEAM ── -->
+    <section id="team">
+      <div class="section-header">
+        <span class="section-num">VI.</span>
+        <h2>Team</h2>
+      </div>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">T</div>
+          <div class="team-name">Tanishka Bajpai</div>
+          <div class="team-reg">RA2411060010004</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">N</div>
+          <div class="team-name">Nehali Das</div>
+          <div class="team-reg">RA2411060010007</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">K</div>
+          <div class="team-name">Kamya Sharma</div>
+          <div class="team-reg">RA2411060010009</div>
+        </div>
+      </div>
+
+      <!-- Faculty card -->
+      <div class="faculty-card">
+        <div>
+          <span class="faculty-label">Faculty In-Charge</span>
+          <div class="faculty-name">Dr. Anishiya P</div>
+          <div class="faculty-role">Assistant Professor, Biomedical Engineering</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">Square Wave Generator</div>
+      <div class="footer-copy">µA741 Op-Amp · f = 1/(2RC ln 3) ≈ 968 Hz · 2025–2026</div>
+    </div>
+  </footer>
+
+  <!-- ══ WAVEFORM CANVAS SCRIPT ══ -->
+  <script>
+  (function () {
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width  = rect.width  * window.devicePixelRatio;
+      canvas.height = 220        * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      canvas.style.width  = rect.width + 'px';
+      canvas.style.height = '220px';
+    }
+    window.addEventListener('resize', () => { resize(); });
+    resize();
+
+    const W = () => canvas.width  / window.devicePixelRatio;
+    const H = () => canvas.height / window.devicePixelRatio;
+
+    const Vsat  = 10.5;
+    const beta  = 0.5;
+    const RC    = 4700 * 0.1e-6;          // 0.47 ms
+    const T     = 2 * RC * Math.log(3);   // ≈ 1.033 ms
+    const speed = 0.00012;                // ← slowed down (was 0.0004)
+
+    function vcCharge(t, from, to, tau) {
+      return to - (to - from) * Math.exp(-t / tau);
+    }
+
+    function draw(now) {
+      const w = W(), h = H();
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = '#080807';
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = '#1a1917';
+      ctx.lineWidth = 1;
+      const gx = w / 8, gy = h / 4;
+      for (let i = 0; i <= 8; i++) {
+        ctx.beginPath(); ctx.moveTo(i*gx, 0); ctx.lineTo(i*gx, h); ctx.stroke();
+      }
+      for (let j = 0; j <= 4; j++) {
+        ctx.beginPath(); ctx.moveTo(0, j*gy); ctx.lineTo(w, j*gy); ctx.stroke();
+      }
+
+      // Centre axis
+      ctx.strokeStyle = '#252320';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.stroke();
+
+      const t0        = (now * speed) % T;
+      const totalT    = T * 4;
+      const px_per_ms = w / totalT;
+
+      // Square wave
+      ctx.beginPath();
+      ctx.strokeStyle = '#c4956a';
+      ctx.lineWidth   = 2;
+      let first = true;
+      for (let px = 0; px <= w; px++) {
+        const ms   = (px / px_per_ms + t0) % T;
+        const v    = ms < T / 2 ? Vsat : -Vsat;
+        const yv   = h/2 - (v / Vsat) * (h * 0.38);
+        first ? (ctx.moveTo(px, yv), first = false) : ctx.lineTo(px, yv);
+      }
+      ctx.stroke();
+
+      // Capacitor wave
+      ctx.beginPath();
+      ctx.strokeStyle = '#7a5050';
+      ctx.lineWidth   = 1.8;
+      first = true;
+      for (let px = 0; px <= w; px++) {
+        const ms = (px / px_per_ms + t0) % T;
+        let vc;
+        if (ms < T / 2) {
+          vc = vcCharge(ms,        -beta * Vsat,  Vsat, RC);
+        } else {
+          vc = vcCharge(ms - T/2,   beta * Vsat, -Vsat, RC);
+        }
+        const yv = h/2 - (vc / Vsat) * (h * 0.38);
+        first ? (ctx.moveTo(px, yv), first = false) : ctx.lineTo(px, yv);
+      }
+      ctx.stroke();
+
+      // Threshold dashed lines
+      const yUp   = h/2 - beta * (h * 0.38);
+      const yDown = h/2 + beta * (h * 0.38);
+      ctx.setLineDash([4, 7]);
+      ctx.strokeStyle = '#332e28';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, yUp);   ctx.lineTo(w, yUp);   ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, yDown); ctx.lineTo(w, yDown); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Labels
+      ctx.fillStyle = '#6b6259';
+      ctx.font = '11px "Times New Roman", serif';
+      ctx.fillText('+βVsat = +' + (beta * Vsat).toFixed(1) + ' V', 6, yUp  - 4);
+      ctx.fillText('−βVsat = −' + (beta * Vsat).toFixed(1) + ' V', 6, yDown + 14);
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  })();
+  </script>
+
+  <!-- ══ QR UPLOAD SCRIPT ══ -->
+  <script>
+  function loadQR(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img  = document.getElementById('qrImage');
+      const placeholder = document.getElementById('qrPlaceholder');
+      img.src = e.target.result;
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+  </script>
+
+  <!-- ══ ERROR BAR ANIMATION ══ -->
+  <script>
+  const bar = document.getElementById('errBar');
+  const obs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      bar.style.width = '12.4%';
+      obs.disconnect();
+    }
+  }, { threshold: 0.3 });
+  obs.observe(bar);
+  </script>
+
+</body>
+</html>
