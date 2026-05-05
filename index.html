@@ -279,96 +279,50 @@
     }
     .legend-dot { width: 20px; height: 2px; border-radius: 1px; }
 
-    /* ══ QR SIMULATION SECTION ══ */
-    .qr-section-wrap {
-      margin-top: 2rem;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-      align-items: start;
+    /* ══ SIMULATION IMAGES ══ */
+    .sim-images-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5rem; margin: 2.5rem 0;
     }
-    .qr-placeholder-box {
+    .sim-img-card {
       border: 1px solid var(--border2);
+      background: var(--bg2); overflow: hidden;
+    }
+    .sim-img-header {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.8rem 1.2rem;
+      border-bottom: 1px solid var(--border);
       background: var(--bg3);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 3rem 2rem;
-      min-height: 320px;
-      position: relative;
-      transition: border-color 0.2s;
     }
-    .qr-placeholder-box:hover { border-color: var(--accent); }
-    .qr-corner {
-      position: absolute;
-      width: 16px; height: 16px;
-      border-color: var(--accent);
-      border-style: solid;
-      opacity: 0.6;
+    .sim-dots { display: flex; gap: 5px; }
+    .sim-dots span {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--border2);
     }
-    .qr-corner.tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
-    .qr-corner.tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
-    .qr-corner.bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
-    .qr-corner.br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
-    /* The QR image — hidden by default, shown when uploaded */
-    .qr-img {
-      width: 200px; height: 200px;
-      object-fit: contain;
-      display: none; /* will be shown via JS after upload */
-    }
-    .qr-icon {
-      width: 80px; height: 80px; margin-bottom: 1.5rem; opacity: 0.25;
-    }
-    .qr-instruction {
+    .sim-dots span:nth-child(1) { background: #5a2a2a; }
+    .sim-dots span:nth-child(2) { background: #5a4a2a; }
+    .sim-dots span:nth-child(3) { background: #2a4a2a; }
+    .sim-img-title {
       font-family: var(--display-sc);
-      font-size: 0.68rem; letter-spacing: 0.16em;
-      color: var(--text3); text-align: center; line-height: 2;
+      font-size: 0.62rem; letter-spacing: 0.13em; color: var(--text3);
     }
-    .qr-upload-btn {
-      margin-top: 1.5rem;
+    .sim-img-wrap { background: #000; overflow: hidden; }
+    .sim-img-wrap img {
+      width: 100%; display: block;
+      transition: transform 0.4s ease;
+    }
+    .sim-img-card:hover .sim-img-wrap img { transform: scale(1.02); }
+    .sim-img-caption {
+      padding: 1rem 1.2rem;
+      font-size: 0.85rem; color: var(--text3);
+      font-style: italic; line-height: 1.6;
+      border-top: 1px solid var(--border);
+    }
+    .sim-fig-label {
       font-family: var(--display-sc);
-      font-size: 0.62rem; letter-spacing: 0.14em;
-      padding: 0.55rem 1.4rem;
-      border: 1px solid var(--border2);
-      background: transparent; color: var(--text3);
-      cursor: pointer; transition: all 0.2s;
+      font-size: 0.6rem; letter-spacing: 0.15em;
+      color: var(--accent); font-style: normal;
     }
-    .qr-upload-btn:hover {
-      border-color: var(--accent); color: var(--accent);
-    }
-    #qr-file-input { display: none; }
-
-    .qr-info-panel {
-      display: flex; flex-direction: column; gap: 1.5rem;
-    }
-    .qr-info-card {
-      border: 1px solid var(--border);
-      background: var(--surface); padding: 2rem;
-    }
-    .qr-info-label {
-      font-family: var(--display-sc);
-      font-size: 0.65rem; letter-spacing: 0.2em;
-      color: var(--accent); margin-bottom: 0.8rem;
-    }
-    .qr-info-card h3 {
-      font-family: var(--display);
-      font-size: 1.1rem; font-weight: 400;
-      color: var(--cream); margin-bottom: 0.5rem;
-    }
-    .qr-url-display {
-      font-family: 'Courier New', monospace;
-      font-size: 0.8rem; color: var(--text3);
-      word-break: break-all; margin-top: 0.5rem;
-    }
-    .qr-open-link {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      margin-top: 1rem;
-      font-family: var(--display-sc);
-      font-size: 0.65rem; letter-spacing: 0.14em;
-      color: var(--accent); text-decoration: none;
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.2s;
-    }
-    .qr-open-link:hover { border-color: var(--accent); }
 
     /* ══ RESULTS ══ */
     .results-grid {
@@ -547,7 +501,7 @@
     @media (max-width: 768px) {
       nav { padding: 0 1.5rem; }
       .nav-links { gap: 1.5rem; }
-      .about-grid, .app-list, .qr-section-wrap { grid-template-columns: 1fr; }
+      .about-grid, .app-list, .sim-images-grid { grid-template-columns: 1fr; }
       .team-grid { grid-template-columns: 1fr; }
       .hero { padding: 5rem 1.5rem 3rem; }
       .faculty-card { flex-direction: column; gap: 1.5rem; padding: 2rem; }
@@ -745,76 +699,48 @@
     <section id="simulation">
       <div class="section-header">
         <span class="section-num">III.</span>
-        <h2>Live Circuit Simulation</h2>
+        <h2>Circuit Simulation</h2>
       </div>
 
-      <p>Scan the QR code below to access the interactive circuit simulation. The circuit uses R = 4.7 kΩ, C = 0.1 µF, R₁ = R₂ = 10 kΩ and a ±12 V supply — exactly the hardware configuration used in the experiment. You can adjust component values in real time and observe how the output waveform responds.</p>
+      <p>The screenshots below are taken directly from the Falstad Circuit Simulator running the square wave generator with R = 4.7 kΩ, C = 0.1 µF, R₁ = R₂ = 10 kΩ, and a ±12 V supply. The oscilloscope traces confirm the theoretical frequency of 968 Hz, with Vout switching cleanly between the positive and negative saturation rails.</p>
 
-      <div class="qr-section-wrap">
+      <div class="sim-images-grid">
 
-        <!-- QR placeholder -->
-        <div class="qr-placeholder-box" id="qrBox">
-          <div class="qr-corner tl"></div>
-          <div class="qr-corner tr"></div>
-          <div class="qr-corner bl"></div>
-          <div class="qr-corner br"></div>
-
-          <!-- Shown when no image loaded -->
-          <div id="qrPlaceholder" style="display:flex;flex-direction:column;align-items:center;">
-            <svg class="qr-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="5" y="5" width="38" height="38" rx="3" stroke="#c4956a" stroke-width="3"/>
-              <rect x="14" y="14" width="20" height="20" rx="1" fill="#c4956a" opacity="0.3"/>
-              <rect x="57" y="5" width="38" height="38" rx="3" stroke="#c4956a" stroke-width="3"/>
-              <rect x="66" y="14" width="20" height="20" rx="1" fill="#c4956a" opacity="0.3"/>
-              <rect x="5" y="57" width="38" height="38" rx="3" stroke="#c4956a" stroke-width="3"/>
-              <rect x="14" y="66" width="20" height="20" rx="1" fill="#c4956a" opacity="0.3"/>
-              <line x1="57" y1="57" x2="95" y2="57" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
-              <line x1="57" y1="67" x2="80" y2="67" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
-              <line x1="57" y1="77" x2="95" y2="77" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
-              <line x1="57" y1="87" x2="75" y2="87" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
-              <line x1="85" y1="67" x2="95" y2="67" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
-              <line x1="85" y1="87" x2="95" y2="87" stroke="#c4956a" stroke-width="3" opacity="0.4"/>
-            </svg>
-            <p class="qr-instruction">
-              PLACE YOUR SIMULATION<br>QR CODE HERE
-            </p>
-            <button class="qr-upload-btn" onclick="document.getElementById('qr-file-input').click()">
-              Upload QR Image
-            </button>
-            <input type="file" id="qr-file-input" accept="image/*" onchange="loadQR(event)" />
+        <div class="sim-img-card">
+          <div class="sim-img-header">
+            <div class="sim-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="sim-img-title">Circuit Schematic — Falstad Simulator</span>
           </div>
-
-          <!-- Shown after image loaded -->
-          <img class="qr-img" id="qrImage" alt="Simulation QR Code" />
+          <div class="sim-img-wrap">
+            <img src="images/simulation-circuit.png" alt="Square wave generator circuit schematic in Falstad" />
+          </div>
+          <div class="sim-img-caption">
+            <span class="sim-fig-label">Fig. 1 &nbsp;—&nbsp;</span>Circuit diagram showing the µA741 op-amp with R = 4.7 kΩ timing resistor, C = 100 nF capacitor, and R₁ = R₂ = 10 kΩ voltage-divider feedback network (β = 0.5).
+          </div>
         </div>
 
-        <!-- Info panel -->
-        <div class="qr-info-panel">
-          <div class="qr-info-card">
-            <div class="qr-info-label">About the Simulation</div>
-            <h3>Falstad Circuit Simulator</h3>
-            <p style="font-size:0.9rem;margin-bottom:0;">The simulation is built in Falstad's browser-based circuit simulator. Scan the QR code or follow the link to open the live circuit, adjust R, C, and supply values, and observe the output waveform in real time.</p>
-            <a class="qr-open-link" href="https://is.gd/NcH756" target="_blank" rel="noopener">
-              Open simulation ↗
-            </a>
-            <div class="qr-url-display">https://is.gd/NcH756</div>
+        <div class="sim-img-card">
+          <div class="sim-img-header">
+            <div class="sim-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="sim-img-title">Running Simulation — Oscilloscope Output</span>
           </div>
-          <div class="qr-info-card">
-            <div class="qr-info-label">Circuit Parameters</div>
-            <h3>Design Values</h3>
-            <table class="data-table" style="margin-top:0.5rem;">
-              <tbody>
-                <tr><td>R (timing)</td><td class="val">4.7 kΩ</td></tr>
-                <tr><td>C (timing)</td><td class="val">0.1 µF</td></tr>
-                <tr><td>R₁ = R₂</td><td class="val">10 kΩ each</td></tr>
-                <tr><td>Supply</td><td class="val">±12 V</td></tr>
-                <tr><td>Expected f</td><td class="val">968 Hz</td></tr>
-              </tbody>
-            </table>
+          <div class="sim-img-wrap">
+            <img src="images/simulation-output.png" alt="Running simulation with oscilloscope traces" />
+          </div>
+          <div class="sim-img-caption">
+            <span class="sim-fig-label">Fig. 2 &nbsp;—&nbsp;</span>Live simulation showing animated current flow and dual oscilloscope traces: Vc (capacitor voltage, left) with Max = 6.051 V, and Vout (square wave, right) with Max = 12.001 V at t = 71.335 ms.
           </div>
         </div>
 
       </div>
+
+      <p style="margin-top:1.5rem;font-size:0.92rem;font-style:italic;">
+        The interactive version of this simulation is available online — visit the link to run it live in your browser, adjust component values, and observe real-time waveform changes. &nbsp;<a href="https://is.gd/NcH756" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;border-bottom:1px solid var(--border2);">Open simulation ↗</a>
+      </p>
     </section>
 
     <!-- ── IV. RESULTS ── -->
@@ -1126,23 +1052,6 @@
     }
     requestAnimationFrame(draw);
   })();
-  </script>
-
-  <!-- ══ QR UPLOAD SCRIPT ══ -->
-  <script>
-  function loadQR(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img  = document.getElementById('qrImage');
-      const placeholder = document.getElementById('qrPlaceholder');
-      img.src = e.target.result;
-      img.style.display = 'block';
-      placeholder.style.display = 'none';
-    };
-    reader.readAsDataURL(file);
-  }
   </script>
 
   <!-- ══ ERROR BAR ANIMATION ══ -->
